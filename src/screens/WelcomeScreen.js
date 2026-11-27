@@ -19,11 +19,11 @@ export default function WelcomeScreen() {
     ring2padding.value = 0;
     setTimeout(
       () => (ring1padding.value = withSpring(ring1padding.value + hp(5))),
-      100
+      100,
     );
     setTimeout(
       () => (ring2padding.value = withSpring(ring2padding.value + hp(5.5))),
-      300
+      300,
     );
 
     setTimeout(() => navigation.navigate("Home"), 2500);
@@ -34,14 +34,12 @@ export default function WelcomeScreen() {
       <StatusBar style="light" />
 
       {/* logo image with rings */}
-      <Animated.View
-        style={[styles.ring, { padding: ring2padding }]}
-      >
-        <Animated.View
-          style={[styles.ring, { padding: ring1padding }]}
-        >
+      <Animated.View style={[styles.ring, { padding: ring2padding }]}>
+        <Animated.View style={[styles.ring, { padding: ring1padding }]}>
           <Image
-            source={{uri:'https://cdn.pixabay.com/photo/2024/08/29/02/47/italian-9005494_1280.png'}}
+            source={{
+              uri: "https://cdn.pixabay.com/photo/2024/08/29/02/47/italian-9005494_1280.png",
+            }}
             style={styles.logo}
           />
         </Animated.View>

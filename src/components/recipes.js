@@ -1,30 +1,67 @@
-import { View, Text, Pressable, Image, StyleSheet, FlatList, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  Image,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+} from "react-native";
 import React from "react";
-import {widthPercentageToDP as wp, heightPercentageToDP as hp,} from "react-native-responsive-screen";
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from "react-native-responsive-screen";
 import { useNavigation } from "@react-navigation/native";
 
 export default function Recipe({ categories, foods }) {
   const navigation = useNavigation();
 
   const renderItem = ({ item, index }) => (
-<ArticleCard item={item} index={index} navigation={navigation} />
+    <ArticleCard item={item} index={index} navigation={navigation} />
   );
 
   return (
     <View style={styles.container}>
       <View testID="recipesDisplay">
-            
+        <FlatList
+          data={foods}
+          numColumns={2}
+          keyExtractor={(item, index) =>
+            item.recipeId?.toString() || index.toString()
+          }
+          renderItem={renderItem}
+        />
       </View>
     </View>
   );
 }
 
-const ArticleCard = ({ item, index, navigation }) => {
+const ArticleCard = ({ item, navigation }) => {
   return (
-    <View
-      style={[styles.cardContainer, { paddingLeft: 20, paddingRight: 15}]} testID="articleDisplay"
-    >
-   
+    <View style={styles.cardContainer} testID="articleDisplay">
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() =>
+          navigation.navigate("RecipeDetail", {
+            recipe: item,
+          })
+        }
+      >
+        <Image
+          source={{ uri: item.recipeImage }}
+          style={styles.articleImage}
+          resizeMode="cover"
+        />
+
+        <Text style={styles.articleText} numberOfLines={1}>
+          {item.recipeName}
+        </Text>
+
+        <Text style={styles.articleDescription} numberOfLines={2}>
+          {item.cookingDescription}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -50,7 +87,7 @@ const styles = StyleSheet.create({
   },
   articleImage: {
     width: "100%",
-   
+
     borderRadius: 35,
     backgroundColor: "rgba(0, 0, 0, 0.05)", // bg-black/5
   },

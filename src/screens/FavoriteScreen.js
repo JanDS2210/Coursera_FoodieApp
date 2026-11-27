@@ -1,119 +1,139 @@
 import React from "react";
-import { useSelector } from "react-redux";
 import {
   View,
   Text,
-  FlatList,
   Image,
-  StyleSheet,
+  FlatList,
   TouchableOpacity,
+  StyleSheet,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import { useSelector } from "react-redux";
+import { useNavigation } from "@react-navigation/native";
 
 export default function FavoriteScreen() {
   const navigation = useNavigation();
 
-  // Assuming you have a similar structure for recipes in your Redux store
-  const favoriteRecipes = useSelector((state) => state.favorites);
-  const favoriteRecipesList = favoriteRecipes?.favoriterecipes || [];
-  console.log(favoriteRecipes.favoriterecipes);
-  console.log('favoriteRecipesList',favoriteRecipesList);
-  
-  
+  const favoriteRecipesList =
+    useSelector((state) => state.favorites.favoriterecipes) || [];
 
-  if (favoriteRecipesList.length === 0) {
-    return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>No favorite recipes yet!</Text>
-        {/* add back button */}
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{
-            backgroundColor: "#2563EB",
-            padding: 10,
-            borderRadius: 5,
-            marginTop: 10,
-            width: 100,
-            alignItems: "center ",
-          }}
-        >
-          <Text style={{ color: "#fff" }}>Go back</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
+  const renderItem = ({ item }) => (
+    <TouchableOpacity
+      style={styles.recipeCard}
+      onPress={() =>
+        navigation.navigate("RecipeDetail", {
+          recipe: item,
+        })
+      }
+    >
+      <Image
+        source={{ uri: item.recipeImage }}
+        style={styles.recipeImage}
+        resizeMode="cover"
+      />
+
+      <Text style={styles.recipeName} numberOfLines={1}>
+        {item.recipeName?.length > 20
+          ? item.recipeName.substring(0, 20) + "..."
+          : item.recipeName}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
-    <>
-      {/* Heading */}
-      <View testID="FavoriteRecipes">
-        <Text
-          style={{ fontSize: hp(3.8), marginTop: hp(4), marginLeft: 20 }}
-          className="font-semibold text-neutral-600"
-        >
-          My Favorite Recipes
-        </Text>
+    <View style={styles.container}>
+      <View testID="favoriteRecipes">
+        <Text style={styles.heading}>My Favorite Recipes</Text>
       </View>
-    
+
       <TouchableOpacity
+        style={styles.backButton}
         onPress={() => navigation.goBack()}
-        style={{
-          backgroundColor: "#2563EB",
-          padding: 10,
-          borderRadius: 5,
-          marginTop: 10,
-          width: 100,
-          alignItems: "center",
-          marginLeft: 20,
-        }}
       >
-        <Text style={{ color: "#fff" }}>Go back</Text>
+        <Text style={styles.backButtonText}>Go back</Text>
       </TouchableOpacity>
-    
-    </>
+
+      {favoriteRecipesList.length === 0 ? (
+        <Text style={styles.emptyText}>No favorite recipes yet!</Text>
+      ) : (
+        <FlatList
+          data={favoriteRecipesList}
+          contentContainerStyle={styles.listContainer}
+          numColumns={2}
+          keyExtractor={(item, index) =>
+            item.recipeId?.toString() || index.toString()
+          }
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  emptyContainer: {
+  container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    paddingTop: hp(3),
   },
-  emptyText: {
-    fontSize: hp(2.5),
-    color: "#6B7280", // text-neutral-600
-  },
-  listContentContainer: {
-    paddingHorizontal: wp(4),
-    paddingVertical: hp(2),
-  },
-  cardContainer: {
-    backgroundColor: "white",
-    marginBottom: hp(2),
-    padding: wp(4),
-    borderRadius: 10,
-    elevation: 3, // For Android shadow
-    shadowColor: "#000", // For iOS shadow
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  recipeImage: {
-    width: wp(20),
-    height: wp(20),
-    borderRadius: 10,
-    marginRight: wp(4),
-  },
-  recipeTitle: {
-    fontSize: hp(2),
+
+  heading: {
+    fontSize: hp(2.8),
     fontWeight: "bold",
-    color: "#4B5563", // text-neutral-700
+    color: "#333333",
+    marginHorizontal: wp(5),
+    marginBottom: hp(2),
+  },
+
+  backButton: {
+    backgroundColor: "#F59E0B",
+    paddingVertical: hp(1.2),
+    paddingHorizontal: wp(5),
+    borderRadius: 20,
+    alignSelf: "flex-start",
+    marginHorizontal: wp(5),
+    marginBottom: hp(2),
+  },
+
+  backButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "600",
+  },
+
+  emptyText: {
+    fontSize: hp(2),
+    color: "#777777",
+    textAlign: "center",
+    marginTop: hp(5),
+  },
+
+  listContainer: {
+    paddingHorizontal: wp(4),
+    paddingBottom: hp(3),
+  },
+
+  recipeCard: {
+    width: "48%",
+    marginHorizontal: "1%",
+    marginBottom: hp(2),
+  },
+
+  recipeImage: {
+    width: "100%",
+    height: hp(18),
+    borderRadius: 20,
+    backgroundColor: "#EEEEEE",
+  },
+
+  recipeName: {
+    fontSize: hp(1.7),
+    fontWeight: "600",
+    color: "#444444",
+    marginTop: hp(1),
+    marginLeft: wp(1),
   },
 });
